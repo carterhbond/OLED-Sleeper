@@ -3,7 +3,6 @@ name: Build portable
 on:
   push:
     branches: [develop]
-    tags: ['masterhub-v*']
   workflow_dispatch:
 
 env:
@@ -31,8 +30,8 @@ jobs:
       - name: Work out version
         shell: pwsh
         run: |
-          $n = if ($env:GITHUB_REF_NAME -like 'masterhub-v*') { $env:GITHUB_REF_NAME -replace '^masterhub-v', '' } else { "0.$env:GITHUB_RUN_NUMBER" }
-          "APP_VERSION=$env:BASE_VERSION-masterhub.$n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "APP_VERSION=$env:BASE_VERSION-masterhub.$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RELEASE_TAG=masterhub-v$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Publish
         run: >
@@ -52,10 +51,10 @@ jobs:
           path: publish/
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/masterhub-v')
+        if: github.ref == 'refs/heads/develop'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $notes = "Portable build of the MasterHub fix: System-Wide Input mode counts only real keyboard and mouse input, so devices that report constantly (such as the Cooler Master MasterHub) no longer keep monitors awake. Unzip and run OLED-Sleeper.exe."
-          gh release create $env:GITHUB_REF_NAME "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip" --title "OLED Sleeper $env:APP_VERSION" --notes $notes --latest
+          gh release create $env:RELEASE_TAG "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip" --title "OLED Sleeper $env:APP_VERSION" --notes $notes --target $env:GITHUB_SHA --latest
