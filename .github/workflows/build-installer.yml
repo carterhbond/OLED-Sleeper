@@ -1,17 +1,22 @@
-name: Build portable
+name: Build installer
 
 on:
   push:
     branches: [develop]
   workflow_dispatch:
 
+# One build at a time, so the newest release is always the one left standing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 env:
-  # Upstream version this fork is based on; the release tag number is appended.
+  # Upstream version this fork is based on; the build number is appended.
   BASE_VERSION: '2.3.0'
 
 jobs:
   build:
-    name: Build portable x64 exe
+    name: Build installer and publish release
     runs-on: windows-latest
     permissions:
       contents: write
@@ -27,28 +32,28 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
       - name: Work out version
         shell: pwsh
         run: |
-          "APP_VERSION=$env:BASE_VERSION-masterhub.$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # MSBuild reads environment variables as properties, so MinVer reports this version everywhere.
+          "MinVerVersionOverride=$env:BASE_VERSION-masterhub.$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RELEASE_TAG=masterhub-v$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Publish
-        run: >
-          dotnet publish OLED-Sleeper/OLED-Sleeper.csproj -c Release -r win-x64
-          --self-contained true -p:Portable=true -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:MinVerVersionOverride=${{ env.APP_VERSION }} -o publish
-
-      - name: Zip
+      - name: Build the installer
         shell: pwsh
-        run: Compress-Archive -Path publish\* -DestinationPath "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip"
+        run: .\build.ps1 -SkipPortable
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: OLED-Sleeper-portable-x64
-          path: publish/
+          name: OLED-Sleeper-installer
+          path: |
+            artifacts/*
+            !artifacts/publish
+          if-no-files-found: error
 
       - name: Publish release
         if: github.ref == 'refs/heads/develop'
@@ -56,5 +61,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "Portable build of the MasterHub fix: System-Wide Input mode counts only real keyboard and mouse input, so devices that report constantly (such as the Cooler Master MasterHub) no longer keep monitors awake. Unzip and run OLED-Sleeper.exe."
-          gh release create $env:RELEASE_TAG "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip" --title "OLED Sleeper $env:APP_VERSION" --notes $notes --target $env:GITHUB_SHA --latest
+          $notes = "Installer for the MasterHub fix: System-Wide Input mode counts only real keyboard and mouse input, so devices that report constantly (such as the Cooler Master MasterHub) no longer keep monitors awake. Run the Setup.exe; it downloads the .NET 8 Desktop runtime if needed."
+          $files = Get-ChildItem artifacts -File | ForEach-Object { $_.FullName }
+          gh release create $env:RELEASE_TAG $files --target $env:GITHUB_SHA --title "OLED Sleeper $env:MinVerVersionOverride" --notes $notes --latest
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          # Remove earlier portable-only releases (any release with no Setup.exe).
+          $old = gh release list --limit 100 --json tagName --jq '.[].tagName' | Where-Object { $_ -like 'masterhub-v*' -and $_ -ne $env:RELEASE_TAG }
+          foreach ($tag in $old) {
+            $assets = gh release view $tag --json assets --jq '.assets[].name'
+            if (-not ($assets | Where-Object { $_ -like '*Setup.exe' })) { gh release delete $tag --cleanup-tag -y }
+          }
+          exit 0
