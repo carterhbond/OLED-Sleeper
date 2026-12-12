@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+> **About this fork:** System-Wide Input mode counts only real keyboard and mouse input (via the Raw Input API) instead of Windows' idle timer, which any HID device can reset. This fixes monitors never going idle with devices that report constantly, such as the Cooler Master MasterHub. Devices listed in `RawInputIdleTracker.IgnoredDeviceIds` (default: `VID_2516`, Cooler Master) are ignored as well. Portable builds are under **Actions → Build portable**.
+
 OLED Sleeper is a lightweight Windows tool to blackout or dim idle monitors, helping users prevent OLED burn-in and temporarily sleep secondary monitors for focus, gaming, or distraction-free work.
 
 <p align="center">

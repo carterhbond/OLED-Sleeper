@@ -1,0 +1,34 @@
+name: Build portable
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build portable x64 exe
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        run: >
+          dotnet publish OLED-Sleeper/OLED-Sleeper.csproj -c Release -r win-x64
+          --self-contained true -p:Portable=true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: OLED-Sleeper-portable-x64
+          path: publish/

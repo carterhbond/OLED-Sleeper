@@ -346,19 +346,17 @@ namespace OLED_Sleeper.Features.MonitorIdleDetection.Services
         }
 
         /// <summary>
-        /// Gets the system-wide user idle time in milliseconds using the GetLastInputInfo API.
+        /// Gets the time since the last real keyboard or mouse input, in milliseconds.
         /// </summary>
+        /// <remarks>
+        /// Uses raw keyboard and mouse input instead of GetLastInputInfo, which any HID device resets.
+        /// Devices that report constantly (e.g. the Cooler Master MasterHub) would otherwise keep every
+        /// monitor awake. See <see cref="RawInputIdleTracker"/>.
+        /// </remarks>
         /// <returns>Idle time in milliseconds.</returns>
         private static uint GetSystemIdleTimeMilliseconds()
         {
-            var lastInputInfo = new NativeMethods.LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf(typeof(NativeMethods.LASTINPUTINFO)) };
-            if (NativeMethods.GetLastInputInfo(ref lastInputInfo))
-            {
-                uint lastInputTick = lastInputInfo.dwTime;
-                uint currentTick = (uint)Environment.TickCount;
-                return currentTick - lastInputTick;
-            }
-            return 0;
+            return RawInputIdleTracker.GetIdleTimeMilliseconds();
         }
 
         // === Internal Types ===
