@@ -48,8 +48,8 @@ OLED Sleeper monitors each screen for activity. When a monitor is idle for a set
 
 ## How to Use
 
-1. Download the latest portable zip from the [Releases page](https://github.com/carterhbond/OLED-Sleeper/releases/latest).
-2. Run the installer and follow the on-screen prompts. During installation, you will be prompted to configure automatic startup and create shortcuts. For the portable version, just extract the zip anywhere and run it.
+1. Download the latest installer from the [Releases page](https://github.com/carterhbond/OLED-Sleeper/releases/latest).
+2. Run the installer and follow the on-screen prompts. During installation, you will be prompted to configure automatic startup and create shortcuts.
 3. Open OLED Sleeper from your Start Menu or desktop shortcut.
 4. Use the interface to select your target monitors, choose your preferred idle detection mode, and set your idle timers.
 5. Apply your settings. The application will minimize to the system tray and run in the background.
