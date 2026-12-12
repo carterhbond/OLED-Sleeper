@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **About this fork:** System-Wide Input mode counts only real keyboard and mouse input (via the Raw Input API) instead of Windows' idle timer, which any HID device can reset. This fixes monitors never going idle with devices that report constantly, such as the Cooler Master MasterHub. Devices listed in `RawInputIdleTracker.IgnoredDeviceIds` (default: `VID_2516`, Cooler Master) are ignored as well. Portable builds are under **Actions → Build portable**.
+> **About this fork:** System-Wide Input mode counts only real keyboard and mouse input (via the Raw Input API) instead of Windows' idle timer, which any HID device can reset. This fixes monitors never going idle with devices that report constantly, such as the Cooler Master MasterHub. Devices listed in `RawInputIdleTracker.IgnoredDeviceIds` (default: `VID_2516`, Cooler Master) are ignored as well. Download it from [this fork's releases](https://github.com/carterhbond/OLED-Sleeper/releases/latest). The original is at [Quorthon13/OLED-Sleeper](https://github.com/Quorthon13/OLED-Sleeper).
 
 OLED Sleeper is a lightweight Windows tool to blackout or dim idle monitors, helping users prevent OLED burn-in and temporarily sleep secondary monitors for focus, gaming, or distraction-free work.
 
@@ -48,7 +48,7 @@ OLED Sleeper monitors each screen for activity. When a monitor is idle for a set
 
 ## How to Use
 
-1. Download the latest installer or the portable zip from the [Releases page](https://github.com/Quorthon13/OLED-Sleeper/releases).
+1. Download the latest portable zip from the [Releases page](https://github.com/carterhbond/OLED-Sleeper/releases/latest).
 2. Run the installer and follow the on-screen prompts. During installation, you will be prompted to configure automatic startup and create shortcuts. For the portable version, just extract the zip anywhere and run it.
 3. Open OLED Sleeper from your Start Menu or desktop shortcut.
 4. Use the interface to select your target monitors, choose your preferred idle detection mode, and set your idle timers.
@@ -58,7 +58,7 @@ OLED Sleeper monitors each screen for activity. When a monitor is idle for a set
 
 ## Contributing
 
-* **Found a bug or have an idea?** [Open an issue](https://github.com/Quorthon13/OLED-Sleeper/issues/new/choose).
+* **Found a bug or have an idea?** [Open an issue](https://github.com/carterhbond/OLED-Sleeper/issues/new/choose).
 * **Want to translate the app?** See [Adding a language](CONTRIBUTING.md#adding-a-language). Partial translations are welcome, and no issue is needed first.
 * **Want to write code?** Read the [contributing guide](CONTRIBUTING.md) before you start. New features need an issue first.
 

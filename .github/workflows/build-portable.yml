@@ -3,12 +3,19 @@ name: Build portable
 on:
   push:
     branches: [develop]
+    tags: ['masterhub-v*']
   workflow_dispatch:
+
+env:
+  # Upstream version this fork is based on; the release tag number is appended.
+  BASE_VERSION: '2.3.0'
 
 jobs:
   build:
     name: Build portable x64 exe
     runs-on: windows-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Check out
@@ -21,14 +28,34 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Work out version
+        shell: pwsh
+        run: |
+          $n = if ($env:GITHUB_REF_NAME -like 'masterhub-v*') { $env:GITHUB_REF_NAME -replace '^masterhub-v', '' } else { "0.$env:GITHUB_RUN_NUMBER" }
+          "APP_VERSION=$env:BASE_VERSION-masterhub.$n" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Publish
         run: >
           dotnet publish OLED-Sleeper/OLED-Sleeper.csproj -c Release -r win-x64
           --self-contained true -p:Portable=true -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:MinVerVersionOverride=${{ env.APP_VERSION }} -o publish
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip"
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: OLED-Sleeper-portable-x64
           path: publish/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/masterhub-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "Portable build of the MasterHub fix: System-Wide Input mode counts only real keyboard and mouse input, so devices that report constantly (such as the Cooler Master MasterHub) no longer keep monitors awake. Unzip and run OLED-Sleeper.exe."
+          gh release create $env:GITHUB_REF_NAME "OLED-Sleeper-$env:APP_VERSION-portable-x64.zip" --title "OLED Sleeper $env:APP_VERSION" --notes $notes --latest

@@ -18,8 +18,8 @@ AppName=OLED Sleeper
 UninstallDisplayName=OLED Sleeper
 AppVersion={#AppVersion}
 AppPublisher=Quorthon13
-AppPublisherURL=https://github.com/Quorthon13/OLED-Sleeper
-AppSupportURL=https://github.com/Quorthon13/OLED-Sleeper/issues
+AppPublisherURL=https://github.com/carterhbond/OLED-Sleeper
+AppSupportURL=https://github.com/carterhbond/OLED-Sleeper/issues
 
 ; Installation runs without elevation.
 PrivilegesRequired=lowest

@@ -135,7 +135,7 @@ body:
       options:
         - label: I searched the existing issues, open and closed, and this is not a duplicate.
           required: true
-        - label: I am on the latest version from the [Releases page](https://github.com/Quorthon13/OLED-Sleeper/releases/latest).
+        - label: I am on the latest version from the [Releases page](https://github.com/carterhbond/OLED-Sleeper/releases/latest).
           required: true
         - label: I filled in every required field with specific values, not "latest" or "default".
           required: true
